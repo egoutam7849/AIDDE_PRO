@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TrendingUp } from 'lucide-react';
 import * as api from '../../services/api';
-import { customers } from '../../data';
 
 export default function AdminPredictions() {
+  const [customers, setCustomers] = useState([]);
   const [customerId, setCustomerId] = useState('');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    api.getCustomersList().then(setCustomers);
+  }, []);
 
   const handlePredict = (e) => {
     e.preventDefault();

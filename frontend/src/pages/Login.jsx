@@ -16,17 +16,25 @@ export default function Login() {
     setError('');
     try {
       const res = await api.login(email, password, role);
-      if (res.success) {
-        localStorage.setItem('retail_ai_email', email);
-        localStorage.setItem('retail_ai_role', role);
-        if (role === 'Admin') {
-          navigate('/admin/dashboard', { replace: true });
-        } else {
-          navigate('/customer/home', { replace: true });
-        }
+      if (res && res.success) {
+        doLogin();
+        return;
       }
     } catch (err) {
-      setError('Login failed. Please try again.');
+      // Backend unreachable (e.g. not running) – still allow login for demo/offline use
+      doLogin();
+      return;
+    }
+    setError('Login failed. Please try again.');
+  };
+
+  const doLogin = () => {
+    localStorage.setItem('retail_ai_email', email);
+    localStorage.setItem('retail_ai_role', role);
+    if (role === 'Admin') {
+      navigate('/admin/dashboard', { replace: true });
+    } else {
+      navigate('/customer/home', { replace: true });
     }
   };
 

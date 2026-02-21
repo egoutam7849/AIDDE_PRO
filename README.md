@@ -1,62 +1,69 @@
 # RetailAI – Predictive Analytics for Personalized Retail Marketing
 
-A production-style web app that simulates an intelligent retail platform: customer analytics, segmentation, purchase prediction, product recommendations, and personalized campaigns.
+Frontend and backend are in separate folders. The **frontend** (React/Vite) talks to the **backend** (Express mock API) over REST.
 
-## Tech Stack
-
-- **Frontend:** React (Vite), JSX, Tailwind CSS, React Router DOM, Axios, Recharts, Lucide React
-- **Backend:** Mock REST API (see `src/services/api.js` and `src/data/`) — ready to swap for Spring Boot + MySQL + Python ML
-
-## Run
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173). Log in with any email/password and choose **Admin** or **Customer**.
-
-## Routes
-
-| Route | Description |
-|-------|-------------|
-| `/login` | Login (email, password, role: Admin / Customer) |
-| `/admin/dashboard` | Analytics cards + monthly sales & activity charts |
-| `/admin/customers` | Customer table with search & pagination |
-| `/admin/products` | Products table + Add/Edit/Delete (UI) |
-| `/admin/transactions` | Transactions with date filter |
-| `/admin/segmentation` | RFM segments + pie chart |
-| `/admin/predictions` | Purchase probability by customer ID |
-| `/admin/recommendations` | “Customers who bought this also buy” |
-| `/admin/campaigns` | Create campaigns by segment, list sent |
-| `/customer/home` | Welcome, recommended products, offers banner |
-| `/customer/purchases` | My orders table |
-| `/customer/recommended` | Personalized product grid |
-| `/customer/offers` | Coupons list |
-| `/customer/profile` | Name, email, country, loyalty |
-
-## Project Structure
+## Project structure
 
 ```
-src/
-  data/           # Mock JSON data (customers, products, transactions, etc.)
-  services/
-    api.js        # Mock API — replace with axios calls to Spring Boot later
-  components/
-    layout/       # Sidebar, AdminSidebar, CustomerSidebar, Navbar, AdminLayout, CustomerLayout
-    ui/           # StatCard, ChartCard, Table, ProductCard
-    auth/         # ProtectedRoute
-  pages/
-    Login.jsx
-    admin/        # Dashboard, Customers, Products, Transactions, Segmentation, Predictions, Recommendations, Campaigns
-    customer/     # Home, Purchases, Recommended, Offers, Profile
-  App.jsx
-  main.jsx
-  index.css
+AIDDE_PRO/
+├── frontend/          # React (Vite) + Tailwind + React Router
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── services/api.js   # Axios calls to backend
+│   └── package.json
+├── backend/           # Express REST API (mock data)
+│   ├── data/          # Mock JSON data
+│   ├── server.js      # API routes
+│   └── package.json
+├── package.json       # Root scripts to run both
+└── README.md
 ```
 
-## Connecting a Real Backend
+## Run the app
 
-- Point `src/services/api.js` to your Spring Boot base URL (e.g. `axios.get('/api/customers')`).
-- Keep the same function names and return shapes so existing pages keep working.
-- Use the same route names for Spring Boot REST controllers.
+1. **Install dependencies** (once):
+
+   ```bash
+   npm run install:all
+   ```
+
+   Or manually:
+
+   ```bash
+   cd backend && npm install
+   cd ../frontend && npm install
+   ```
+
+2. **Start backend** (terminal 1):
+
+   ```bash
+   npm run backend
+   ```
+
+   API runs at **http://localhost:3001**.
+
+3. **Start frontend** (terminal 2):
+
+   ```bash
+   npm run frontend
+   ```
+
+   App runs at **http://localhost:5173**. Vite proxies `/api` to the backend, so the frontend uses the same origin for API calls.
+
+## Backend API (Express)
+
+- **Port:** 3001 (or `PORT` env)
+- **Endpoints:** `/api/auth/login`, `/api/dashboard/*`, `/api/customers`, `/api/products`, `/api/transactions`, `/api/segmentation`, `/api/predictions/:id`, `/api/recommendations/:id`, `/api/campaigns`, `/api/customer/*`
+- **Data:** In-memory mock in `backend/data/`. Replace with Spring Boot + MySQL + Python ML later.
+
+## Frontend
+
+- **Port:** 5173 (Vite dev server)
+- **Build:** `npm run build:frontend` (output in `frontend/dist/`)
+- **Production API URL:** Set `VITE_API_URL` (e.g. `https://api.example.com`) when building if the API is on another host.
+
+## Connecting a real backend
+
+- Point `frontend/src/services/api.js` to your Spring Boot base URL, or set `VITE_API_URL` when building.
+- Keep the same endpoint paths and response shapes so the existing UI keeps working.

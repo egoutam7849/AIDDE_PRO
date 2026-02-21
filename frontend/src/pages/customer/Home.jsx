@@ -12,8 +12,6 @@ export default function CustomerHome() {
     api.getCustomerOffers().then(setOffers);
   }, []);
 
-  const email = localStorage.getItem('retail_ai_email') || 'Customer';
-
   return (
     <div className="space-y-8">
       <div>
